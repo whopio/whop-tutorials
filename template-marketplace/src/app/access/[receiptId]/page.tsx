@@ -8,16 +8,19 @@ import { toolByValue } from "@/constants/categories";
 import { ProcessingAccess } from "./ProcessingAccess";
 
 /**
- * Receipt-keyed download page. Public, no auth.
+ * Payment-keyed download page. Public, no auth. The URL segment is the
+ * Whop payment ID (`pay_...`).
  *
  * Reachable two ways:
- *  1. Right after checkout, via the CheckoutModal success panel
- *     (`onComplete(planId, receiptId)` hands us the receipt).
- *  2. From Whop's automatic receipt email, hours or days later.
+ *  1. Right after checkout. Whop sends the buyer to the checkout's
+ *     redirect_url (/access?template=...), which forwards here. On
+ *     http://localhost there is no redirect_url, and the CheckoutModal
+ *     success panel links here instead.
+ *  2. From a bookmark, any time later.
  *
  * Identity check: we look up the Purchase by `whopPaymentId`. The
  * `payment.succeeded` webhook creates that row (and upserts a User keyed
- * by `whopUserId` for anonymous buyers), so possession of the receipt ID
+ * by `whopUserId` for anonymous buyers), so possession of the payment ID
  * is sufficient — the actual verification happened webhook-side, signed
  * by Whop. Same security model as Stripe receipts or Gumroad download
  * links.
@@ -71,7 +74,7 @@ async function ReceiptAccessContent({
   });
 
   if (!purchase) {
-    // Either the webhook hasn't fired yet (most likely) or this receipt
+    // Either the webhook hasn't fired yet (most likely) or this payment
     // never existed. ProcessingAccess polls; if it's still gone after
     // ~30s it shows a "check your email / contact support" fallback.
     return <ProcessingAccess />;
@@ -96,7 +99,7 @@ async function ReceiptAccessContent({
       <section className="delivery-help">
         <h2 className="section-title">Keep your receipt</h2>
         <p className="muted mt-2">
-          Bookmark this page or save the receipt email to come back later.{" "}
+          Bookmark this page to come back later.{" "}
           <Link href="/api/auth/login" className="font-semibold underline underline-offset-4">Sign in with Whop</Link>{" "}
           to see purchases linked to your email.
         </p>
