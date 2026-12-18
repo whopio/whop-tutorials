@@ -12,7 +12,7 @@ export function TemplatesGrid({
 }) {
   if (templates.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-12 text-center">
+      <div className="surface text-center">
         <h3 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
           {emptyTitle}
         </h3>
@@ -24,7 +24,7 @@ export function TemplatesGrid({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="template-grid">
       {templates.map((t) => (
         <TemplateCard key={t.id} template={t} />
       ))}

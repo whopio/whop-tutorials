@@ -44,7 +44,7 @@ export function PayoutsButton() {
         type="button"
         onClick={open}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] disabled:opacity-60"
+        className="secondary"
       >
         {pending ? (
           <>
@@ -60,7 +60,7 @@ export function PayoutsButton() {
         )}
       </button>
       {error && (
-        <p role="alert" className="text-xs text-[var(--color-error)]">
+        <p role="alert" className="text-sm text-[var(--color-error)]">
           {error}
         </p>
       )}

@@ -12,8 +12,9 @@ type WebhookEvent = {
 type PaymentData = WebhookEvent["data"];
 
 // Depending on the webhook's API version, Whop sends the payment with nested
-// objects (plan.id) and plain numbers, or with flat IDs (plan_id) and money
-// objects ({ amount: "9.99" }). These helpers read both shapes.
+// objects (plan.id) and plain numbers, with flat IDs (plan_id) and money
+// objects ({ amount: "9.99" }), or, from API version 2026-10-27-2, with
+// variant_id instead of plan_id. These helpers read every shape.
 function str(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
@@ -33,9 +34,10 @@ function dollars(value: unknown): number | undefined {
 /**
  * Whop webhook handler.
  *
- * Configured as a company-level webhook on the platform parent company,
- * with "connected account events" enabled so events from sellers'
- * connected companies fire here too.
+ * Configured on the platform account with "Subaccount events" turned on
+ * (child_resource_events in the API), so payments on sellers' subaccounts
+ * fire here too. Direct charges land on the subaccount, so without it this
+ * route never hears about a sale.
  *
  * Returns 200 even on internal failures so Whop doesn't retry forever.
  * We log errors for offline inspection. Signature failures still 401.
@@ -82,25 +84,34 @@ export async function POST(request: NextRequest) {
 
 async function handlePaymentSucceeded(payment: PaymentData) {
   const paymentId = str(payment.id);
-  const planId = str(payment.plan_id) ?? str(field(payment.plan, "id"));
-  const whopUserId = str(field(payment.user, "id"));
+  // Payments read with API version 2026-10-27-2 or later carry variant_id.
+  // Older webhook versions send plan_id or a nested plan. Reading only
+  // plan_id would answer 200 and silently record nothing.
+  const variantId =
+    str(payment.variant_id) ?? str(payment.plan_id) ?? str(field(payment.plan, "id"));
+  // The checkout session copies our metadata onto the payment.
+  const templateId = str(field(payment.metadata, "template_id"));
+  const whopUserId = str(field(payment.user, "id")) ?? str(payment.user_id);
 
-  if (!paymentId || !planId || !whopUserId) {
-    console.warn("payment.succeeded missing plan or user", {
+  if (!paymentId || (!variantId && !templateId) || !whopUserId) {
+    console.warn("payment.succeeded missing variant or user", {
       paymentId,
-      planId,
+      variantId,
+      templateId,
       userId: whopUserId,
     });
     return;
   }
 
-  // Find the Template by the Whop plan ID we stored at publish time.
+  // Find the Template by the template ID in the payment's metadata, or by
+  // the variant ID we stored at publish time (hosted checkout links carry
+  // no metadata of ours).
   const template = await prisma.template.findFirst({
-    where: { whopPlanId: planId },
-    select: { id: true },
+    where: templateId ? { id: templateId } : { whopPlanId: variantId },
+    select: { id: true, whopPlanId: true },
   });
-  if (!template) {
-    console.warn("payment.succeeded for unknown plan", { planId });
+  if (!template || (variantId && template.whopPlanId !== variantId)) {
+    console.warn("payment.succeeded for unknown template", { variantId, templateId });
     return;
   }
 

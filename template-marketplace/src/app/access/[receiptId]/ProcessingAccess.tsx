@@ -36,20 +36,19 @@ export function ProcessingAccess() {
   }, [attempts, stalled, router]);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
+    <main className="page narrow">
+      <div className="status-panel" role="status">
         {stalled ? (
           <>
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)]">
               <MailCheck className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 font-display text-xl font-semibold text-[var(--color-text-primary)]">
+            <h1 className="page-title mt-6">
               Still working on it
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-              Your payment went through, but our system hasn&rsquo;t finished
-              recording it. Check your email — Whop sends a receipt with the
-              same link, and reloading this page in a moment should work too.
+            <p className="muted mx-auto mt-4 max-w-md">
+              We haven&rsquo;t found this purchase yet. Check your email for a receipt from Whop
+              and use the link there, or try again in a moment.
             </p>
             <button
               type="button"
@@ -58,7 +57,7 @@ export function ProcessingAccess() {
                 setAttempts(0);
                 router.refresh();
               }}
-              className="mt-6 inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-surface-elevated)]"
+              className="primary mt-6"
             >
               Try again
             </button>
@@ -68,12 +67,11 @@ export function ProcessingAccess() {
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)]">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
-            <h1 className="mt-4 font-display text-xl font-semibold text-[var(--color-text-primary)]">
+            <h1 className="page-title mt-6">
               Finalizing your purchase
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-              Confirming your payment with Whop. This usually takes a couple
-              of seconds — don&rsquo;t close the tab.
+            <p className="muted mx-auto mt-4 max-w-md">
+              Keep this tab open while we confirm your payment.
             </p>
           </>
         )}

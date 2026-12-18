@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
@@ -37,8 +37,8 @@ export async function POST(
     data: { status: "ARCHIVED" },
   });
   // Archive hides the template from catalog + seller profile listings.
-  updateTag("templates");
-  updateTag(`template:${owned.slug}`);
+  revalidateTag("templates", { expire: 0 });
+  revalidateTag(`template:${owned.slug}`, { expire: 0 });
   return NextResponse.json({ ok: true });
 }
 
@@ -65,7 +65,7 @@ export async function DELETE(
     where: { id },
     data: { status: "DRAFT" },
   });
-  updateTag("templates");
-  updateTag(`template:${owned.slug}`);
+  revalidateTag("templates", { expire: 0 });
+  revalidateTag(`template:${owned.slug}`, { expire: 0 });
   return NextResponse.json({ ok: true });
 }

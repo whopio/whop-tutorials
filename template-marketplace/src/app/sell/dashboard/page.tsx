@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Image from "next/image";
+import { TemplateCover } from "@/components/TemplateCover";
 import Link from "next/link";
-import { Plus, Package, DollarSign, Star, Pencil, Tag } from "lucide-react";
+import { Plus, Pencil, Tag } from "lucide-react";
 import { requireSeller } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toolByValue } from "@/constants/categories";
@@ -22,13 +22,13 @@ export default function SellerDashboardPage() {
 
 function SellerDashboardSkeleton() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <main className="page">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
         Seller dashboard
       </p>
       <div className="mt-2 h-10 w-64 animate-pulse rounded-lg bg-[var(--color-surface-elevated)] sm:h-12 lg:h-14" />
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
+      <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-28 animate-pulse rounded-2xl bg-[var(--color-surface-elevated)]" />
         ))}
       </div>
@@ -68,188 +68,94 @@ async function SellerDashboardContent() {
     totals.ratingCount > 0 ? (totals.ratingSum / totals.ratingCount).toFixed(1) : "0.0";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <main className="page seller-dashboard">
+      <div className="page-heading">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">Seller dashboard</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl lg:text-5xl">
-            @{seller.username}
-          </h1>
-          {seller.headline && (
-            <p className="mt-2 text-base text-[var(--color-text-secondary)]">
-              {seller.headline}
-            </p>
-          )}
+          <p className="label mb-3">@{seller.username}</p>
+          <h1 className="page-title">Seller dashboard</h1>
+          {seller.headline && <p className="muted mt-2">{seller.headline}</p>}
         </div>
-        <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
+        <div className="action-row">
           <PayoutsButton />
-          <Link
-            href="/sell/templates/new"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)]"
-          >
-            <Plus className="h-4 w-4" />
-            New template
+          <Link href="/sell/templates/new" className="primary">
+            <Plus size={17} /> New template
           </Link>
         </div>
       </div>
-
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total earnings" value={formatPrice(totals.revenue)} icon={DollarSign} />
-        <Stat label="Total sales" value={String(totals.sales)} icon={Package} />
-        <Stat label="Templates" value={String(templates.length)} icon={Package} />
-        <Stat label="Avg rating" value={avgRating} icon={Star} />
-      </div>
-
-      <h2 className="mt-12 font-display text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
-        Your templates
-      </h2>
-
+      <dl className="metrics">
+        <div><dt>Gross earnings</dt><dd>{formatPrice(totals.revenue)}</dd></div>
+        <div><dt>Total sales</dt><dd>{totals.sales}</dd></div>
+        <div><dt>Templates</dt><dd>{templates.length}</dd></div>
+        <div><dt>Avg. rating</dt><dd>{totals.ratingCount ? avgRating : "—"}</dd></div>
+      </dl>
+      <h2 className="section-title mb-5">Your templates</h2>
       {templates.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-12 text-center">
-          <h3 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-            No templates yet
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-text-secondary)]">
-            Publish your first template to start earning.
-          </p>
-          <Link
-            href="/sell/templates/new"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
-          >
-            <Plus className="h-4 w-4" />
-            Create your first template
+        <div className="status-panel">
+          <h3 className="text-2xl font-semibold">No templates yet</h3>
+          <p className="muted mt-2">Publish your first template to start selling.</p>
+          <Link href="/sell/templates/new" className="primary mt-5">
+            <Plus size={18} /> Create your first template
           </Link>
         </div>
       ) : (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-                <th className="px-4 py-3 text-left font-medium">Template</th>
-                <th className="px-4 py-3 text-left font-medium">Status</th>
-                <th className="px-4 py-3 text-left font-medium">Tool</th>
-                <th className="px-4 py-3 text-right font-medium">Price</th>
-                <th className="px-4 py-3 text-right font-medium">Sales</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {templates.map((t) => {
-                const tool = toolByValue(t.tool);
-                const revenue = t.purchases.reduce((s, p) => s + p.pricePaid, 0);
-                return (
-                  <tr key={t.id} className="border-b border-[var(--color-border)] last:border-b-0">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {t.thumbnailUrl ? (
-                          <Image
-                            src={t.thumbnailUrl}
-                            alt=""
-                            width={40}
-                            height={40}
-                            sizes="40px"
-                            className="h-10 w-10 rounded object-cover"
-                          />
-                        ) : (
-                          <div className="h-10 w-10 rounded bg-[var(--color-surface-elevated)]" />
-                        )}
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-[var(--color-text-primary)]">
-                            {t.title}
-                          </p>
-                          <p className="text-xs text-[var(--color-text-secondary)]">
-                            {t._count.files} files · {t._count.reviews} reviews
-                          </p>
-                        </div>
+        <table className="sales">
+          <caption className="sr-only">Templates, prices and gross sales</caption>
+          <thead>
+            <tr>
+              <th>Template</th>
+              <th>Status</th>
+              <th>Tool</th>
+              <th>Price</th>
+              <th>Sales</th>
+              <th>Gross</th>
+              <th className="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {templates.map((t) => {
+              const tool = toolByValue(t.tool);
+              const revenue = t.purchases.reduce((s, p) => s + p.pricePaid, 0);
+              return (
+                <tr key={t.id}>
+                  <td className="listing-name">
+                    <div>
+                      <TemplateCover src={t.thumbnailUrl} label={tool.label} sizes="110px" />
+                      <div>
+                        <p className="font-semibold">{t.title}</p>
+                        <p className="muted text-sm">
+                          {t._count.files} {t._count.files === 1 ? "file" : "files"} ·{" "}
+                          {t._count.reviews} {t._count.reviews === 1 ? "review" : "reviews"}
+                        </p>
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                          t.status === "PUBLISHED"
-                            ? "bg-[var(--color-success)]/10 text-[var(--color-success)]"
-                            : t.status === "ARCHIVED"
-                              ? "bg-[var(--color-text-secondary)]/15 text-[var(--color-text-secondary)]"
-                              : "bg-[var(--color-warning)]/10 text-[var(--color-warning)]"
-                        }`}
-                      >
-                        {t.status === "PUBLISHED"
-                          ? "Published"
-                          : t.status === "ARCHIVED"
-                            ? "Archived"
-                            : "Draft"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className="text-xs font-semibold"
-                        style={{ color: `var(${tool.cssVar})` }}
-                      >
-                        {tool.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right text-[var(--color-text-primary)]">
-                      {formatPrice(t.price)}
-                    </td>
-                    <td className="px-4 py-3 text-right text-[var(--color-text-primary)]">
-                      {t._count.purchases}
-                      {revenue > 0 && (
-                        <span className="ml-1 text-xs text-[var(--color-text-secondary)]">
-                          ({formatPrice(revenue)})
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        {t.status === "PUBLISHED" && (
-                          <Link
-                            href={`/sell/templates/${t.id}/edit#promo-codes`}
-                            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)]"
-                          >
-                            <Tag className="h-3 w-3" />
-                            Codes
-                          </Link>
-                        )}
-                        <Link
-                          href={`/sell/templates/${t.id}/edit`}
-                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)]"
-                        >
-                          <Pencil className="h-3 w-3" />
-                          Edit
+                    </div>
+                  </td>
+                  <td className="listing-status">
+                    <span data-state={t.status}>
+                      {t.status === "PUBLISHED" ? "Published" : t.status === "ARCHIVED" ? "Archived" : "Draft"}
+                    </span>
+                  </td>
+                  <td data-label="Tool">{tool.label}</td>
+                  <td data-label="Price">{formatPrice(t.price)}</td>
+                  <td data-label="Sales">{t._count.purchases}</td>
+                  <td data-label="Gross">{formatPrice(revenue)}</td>
+                  <td>
+                    <div className="listing-actions">
+                      {t.status === "PUBLISHED" && (
+                        <Link href={`/sell/templates/${t.id}/edit#promo-codes`} className="text-link">
+                          <Tag size={16} /> Codes
                         </Link>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                      <Link href={`/sell/templates/${t.id}/edit`} className="secondary">
+                        <Pencil size={15} /> Edit
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
     </main>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon: typeof Package;
-}) {
-  return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-secondary)]">
-          {label}
-        </p>
-        <Icon className="h-4 w-4 text-[var(--color-text-secondary)]" />
-      </div>
-      <p className="mt-3 font-display text-2xl font-bold text-[var(--color-text-primary)]">
-        {value}
-      </p>
-    </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolIcon } from "./ToolIcon";
+
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TOOLS, CATEGORIES } from "@/constants/categories";
@@ -87,9 +89,9 @@ export function TemplateForm({
   }, [form, templateId]);
 
   return (
-    <div className="space-y-6">
+    <div className="template-fields min-w-0 space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--color-text-primary)]">
+        <h2 className="section-title">
           Template details
         </h2>
         <SaveStatus saving={saving} savedAt={savedAt} error={error} />
@@ -108,7 +110,7 @@ export function TemplateForm({
 
       <Field
         label="Description"
-        helper="Markdown supported. Buyers see this on the product detail page."
+        helper="Shown on the template page."
       >
         <textarea
           value={form.description}
@@ -152,25 +154,24 @@ export function TemplateForm({
         </Field>
       </div>
 
-      <Field label="Tool" helper="Drives the badge on the product card and powers tool filters.">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+      <Field label="Tool" helper="Helps buyers find this template.">
+        <div className="tool-options">
           {TOOLS.map((t) => {
             const selected = form.tool === t.value;
             return (
               <button
                 key={t.value}
+                aria-pressed={selected}
                 type="button"
                 onClick={() => update("tool", t.value)}
                 className={`rounded-lg border px-3 py-2.5 text-left transition ${
                   selected
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent-subtle)]"
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent-subtle)] ring-1 ring-inset ring-[var(--color-accent)]"
                     : "border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
                 }`}
               >
-                <div
-                  className="text-sm font-semibold"
-                  style={{ color: `var(${t.cssVar})` }}
-                >
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <ToolIcon tool={t.value} className="size-4 shrink-0" />
                   {t.label}
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
@@ -211,7 +212,7 @@ export function TemplateForm({
         </Field>
       )}
 
-      <Field label="Setup notes (optional)" helper="Markdown shown to buyers on the access page.">
+      <Field label="Setup notes (optional)" helper="Shown after purchase.">
         <textarea
           value={form.content}
           rows={4}
@@ -236,8 +237,8 @@ function Field({
 }) {
   return (
     <label className="block">
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-sm font-medium text-[var(--color-text-primary)]">
+      <div className="field-label mb-2 flex items-baseline justify-between gap-3">
+        <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           {label}
         </span>
         {helper && (
@@ -263,10 +264,11 @@ function DeliveryRadio({
   return (
     <button
       type="button"
+      aria-pressed={checked}
       onClick={onChange}
       className={`flex flex-col items-start rounded-lg border px-4 py-3 text-left transition ${
         checked
-          ? "border-[var(--color-accent)] bg-[var(--color-accent-subtle)]"
+          ? "border-[var(--color-accent)] bg-[var(--color-accent-subtle)] ring-1 ring-inset ring-[var(--color-accent)]"
           : "border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
       }`}
     >
@@ -302,7 +304,7 @@ function SaveStatus({
   }
   if (savedAt) {
     return (
-      <span className="text-xs text-[var(--color-text-secondary)]">
+      <span role="status" className="text-sm text-[var(--color-success)]">
         Saved {savedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
       </span>
     );

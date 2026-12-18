@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { TemplateCard } from "@/components/TemplateCard";
+import { TemplateCover } from "@/components/TemplateCover";
+import { toolByValue } from "@/constants/categories";
 import type { TemplateCardSummary } from "@/lib/templates";
 
 function formatPrice(cents: number): string {
@@ -25,7 +26,7 @@ export default function BuyerDashboardPage() {
 
 function DashboardSkeleton() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <main className="page">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
         Your library
       </p>
@@ -97,62 +98,42 @@ async function DashboardContent() {
     });
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <main className="page">
+      <div className="page-heading">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">Your library</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl lg:text-5xl">
-            Welcome back, {user.name?.split(" ")[0] ?? user.email.split("@")[0]}
-          </h1>
+          <p className="label mb-3">Welcome back, {user.name?.split(" ")[0] ?? user.email.split("@")[0]}</p>
+          <h1 className="page-title">Your library</h1>
         </div>
-        <Link
-          href="/templates"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] transition hover:text-[var(--color-accent-hover)]"
-        >
-          Browse the marketplace
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <Link href="/templates" className="text-link">Browse the marketplace <ArrowRight size={17} /></Link>
       </div>
-
-      <h2 className="mt-12 font-display text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
-        Purchased templates
-      </h2>
-
       {purchasedSummaries.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-12 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]">
-            <Package className="h-5 w-5" />
-          </div>
-          <h3 className="mt-4 font-display text-xl font-semibold text-[var(--color-text-primary)]">
-            You haven&rsquo;t bought anything yet
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-text-secondary)]">
-            Browse templates from creators across every tool, Notion, Figma, Webflow, code,
-            office docs, AI prompts, and more.
-          </p>
-          <Link
-            href="/templates"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
-          >
-            Browse marketplace
-            <ArrowRight className="h-4 w-4" />
+        <div className="status-panel">
+          <Package className="mx-auto mb-4" />
+          <h2 className="section-title">Your library is empty</h2>
+          <p className="muted mt-3">Templates you buy will appear here.</p>
+          <Link className="primary mt-6" href="/templates">
+            Browse marketplace <ArrowRight size={17} />
           </Link>
         </div>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="template-grid">
           {purchasedSummaries.map((p) => (
-            <div key={p.id} className="space-y-2">
-              <TemplateCard template={p} />
-              <p className="px-1 text-[11px] text-[var(--color-text-secondary)]">
-                Purchased{" "}
-                {p.purchasedAt.toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}{" "}
-                · {formatPrice(p.pricePaid)}
-              </p>
-            </div>
+            <article key={p.id} className="library-item">
+              <Link className="template-card" href={`/templates/${p.slug}`}>
+                <TemplateCover src={p.thumbnailUrl} label={toolByValue(p.tool).label} sizes="(min-width:1040px) 32vw, 100vw" />
+                <div className="card-caption"><h3>{p.title}</h3></div>
+                <div className="card-credit">@{p.seller.username} · {toolByValue(p.tool).label}</div>
+              </Link>
+              <div className="library-actions">
+                <p className="muted text-sm">
+                  {p.purchasedAt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                  {" · "}{formatPrice(p.pricePaid)}
+                </p>
+                <Link href={`/templates/${p.slug}/access`} className="text-link">
+                  Open template <ArrowRight size={16} />
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
       )}

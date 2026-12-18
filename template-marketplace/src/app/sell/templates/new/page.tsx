@@ -40,7 +40,7 @@ export default function NewTemplatePage() {
 
 function NewTemplateSkeleton() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+    <main className="page narrow">
       <div className="h-5 w-32 animate-pulse rounded bg-[var(--color-surface-elevated)]" />
       <div className="mt-2 h-10 w-72 animate-pulse rounded-lg bg-[var(--color-surface-elevated)]" />
       <div className="mt-8 h-12 animate-pulse rounded-lg bg-[var(--color-surface-elevated)]" />
@@ -52,20 +52,20 @@ async function NewTemplateContent() {
   await requireSeller();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <p className="text-sm text-[var(--color-text-secondary)]">New template</p>
-      <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
+    <main className="page narrow">
+      <p className="label">New template</p>
+      <h1 className="page-title mt-4">
         Start with a title
       </h1>
       <p className="mt-3 text-base text-[var(--color-text-secondary)]">
-        We&rsquo;ll create a draft you can fill in details for, upload files,
-        and publish when ready.
+        You can add files and edit the details before you publish.
       </p>
 
       <form action={createDraft} className="mt-8 flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
           name="title"
+          aria-label="Template title"
           maxLength={80}
           required
           autoFocus
@@ -74,7 +74,7 @@ async function NewTemplateContent() {
         />
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)]"
+          className="primary"
         >
           Continue
           <ArrowRight className="h-4 w-4" />

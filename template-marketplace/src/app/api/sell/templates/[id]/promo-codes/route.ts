@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { whopCompany } from "@/lib/whop";
+import { whop } from "@/lib/whop";
 
 const createSchema = z.object({
   code: z
@@ -43,7 +43,7 @@ export async function GET(
 
   try {
     const codes = [];
-    for await (const code of await whopCompany.promoCodes.list({
+    for await (const code of await whop.promoCodes.list({
       account_id: template.sellerProfile.whopCompanyId,
       product_ids: [template.whopProductId],
     })) {
@@ -113,7 +113,7 @@ export async function POST(
   const normalizedCode = input.code.toUpperCase();
 
   try {
-    const created = await whopCompany.promoCodes.create({
+    const created = await whop.promoCodes.create({
       account_id: template.sellerProfile.whopCompanyId,
       product_id: template.whopProductId,
       code: normalizedCode,
