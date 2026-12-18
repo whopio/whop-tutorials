@@ -89,12 +89,12 @@ export function PromoCodesPanel({
 
   if (!isPublished) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-6 text-center">
+      <div className="rounded-lg border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-6 text-center">
         <Tag className="mx-auto h-5 w-5 text-[var(--color-text-secondary)]" />
         <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">
           Publish first to issue codes
         </p>
-        <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           Promo codes attach to the Whop product created on publish.
         </p>
       </div>
@@ -121,11 +121,11 @@ export function PromoCodesPanel({
       {loading && codes.length === 0 ? (
         <p className="text-sm text-[var(--color-text-secondary)]">Loading codes…</p>
       ) : codes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-6 text-center">
+        <div className="rounded-lg border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-6 text-center">
           <p className="text-sm text-[var(--color-text-secondary)]">No promo codes yet.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--color-border)] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <ul className="divide-y divide-[var(--color-border)] overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
           {codes.map((c) => (
             <CodeRow key={c.id} code={c} templateId={templateId} onChange={refresh} />
           ))}
@@ -145,7 +145,7 @@ export function PromoCodesPanel({
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-surface-elevated)]"
+          className="secondary"
         >
           <Plus className="h-4 w-4" />
           New code
@@ -182,12 +182,12 @@ function CodeRow({
   return (
     <li className="flex items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <code className="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--color-text-primary)]">
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 break-all font-mono text-sm font-semibold text-[var(--color-text-primary)]">
             {code.code}
           </code>
           <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+            className={`inline-flex rounded px-2 py-1 text-xs font-semibold ${
               code.status === "active"
                 ? "bg-[var(--color-success)]/10 text-[var(--color-success)]"
                 : "bg-[var(--color-text-secondary)]/15 text-[var(--color-text-secondary)]"
@@ -196,7 +196,7 @@ function CodeRow({
             {code.status}
           </span>
         </div>
-        <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           {amountLabel} · {code.uses}/{stockLabel} uses · expires {expiresLabel}
         </p>
       </div>
@@ -214,7 +214,7 @@ function CodeRow({
           });
         }}
         aria-label={`Archive code ${code.code}`}
-        className="flex-shrink-0 rounded-md p-2 text-[var(--color-text-secondary)] transition hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] disabled:opacity-60"
+        className="flex-shrink-0 rounded-md p-3 text-[var(--color-text-secondary)] transition hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] disabled:opacity-60"
       >
         <Trash2 className="h-4 w-4" />
       </button>
@@ -277,7 +277,7 @@ function CreateCodeForm({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <div className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
       <p className="text-sm font-semibold text-[var(--color-text-primary)]">New promo code</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -358,7 +358,7 @@ function CreateCodeForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-surface-elevated)]"
+          className="secondary"
         >
           Cancel
         </button>
@@ -366,7 +366,7 @@ function CreateCodeForm({
           type="button"
           onClick={submit}
           disabled={pending || !code.trim()}
-          className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+          className="primary"
         >
           {pending ? (
             <>
@@ -394,9 +394,9 @@ function Field({
   return (
     <label className="block">
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-[var(--color-text-primary)]">{label}</span>
+        <span className="text-sm font-semibold text-[var(--color-text-primary)]">{label}</span>
         {helper && (
-          <span className="text-[10px] text-[var(--color-text-secondary)]">{helper}</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">{helper}</span>
         )}
       </div>
       {children}

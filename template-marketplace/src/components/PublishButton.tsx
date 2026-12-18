@@ -57,7 +57,7 @@ export function PublishButton({
         type="button"
         onClick={publish}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] disabled:opacity-60"
+        className="primary"
       >
         {pending ? (
           <>

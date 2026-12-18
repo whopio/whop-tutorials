@@ -93,7 +93,9 @@ export function ReviewForm({
           Your rating
         </p>
         <div
-          className="inline-flex gap-1"
+          role="group"
+          aria-label="Your rating"
+          className="-ml-2 inline-flex gap-1"
           onMouseLeave={() => setHoverStars(null)}
         >
           {[1, 2, 3, 4, 5].map((n) => (
@@ -103,13 +105,14 @@ export function ReviewForm({
               onClick={() => setStars(n)}
               onMouseEnter={() => setHoverStars(n)}
               aria-label={`${n} star${n === 1 ? "" : "s"}`}
-              className="rounded p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+              aria-pressed={stars === n}
+              className="rounded p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <Star
                 className={`h-7 w-7 transition ${
                   n <= renderedStars
                     ? "fill-[var(--color-rating)] text-[var(--color-rating)]"
-                    : "text-[var(--color-border)]"
+                    : "text-[var(--color-field)]"
                 }`}
               />
             </button>
@@ -161,7 +164,7 @@ export function ReviewForm({
               type="button"
               onClick={deleteReview}
               disabled={pending}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] disabled:opacity-60"
+              className="secondary text-[var(--color-error)]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete review
@@ -172,7 +175,7 @@ export function ReviewForm({
           type="button"
           onClick={submit}
           disabled={pending}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] disabled:opacity-60"
+          className="primary"
         >
           {pending ? (
             <>

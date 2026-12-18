@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Checkout, CheckoutElement, WhopElements } from "@whop/elements-react";
 import { loadWhop } from "@whop/elements";
-import { CheckCircle2, Loader2, ShieldCheck, X } from "lucide-react";
+import { CheckCircle2, Loader2, ShieldCheck, LockKeyhole, X } from "lucide-react";
+
+import { useDarkMode } from "./ThemeToggle";
 
 interface CheckoutModalProps {
   /** Our Template ID. The server creates a checkout session for it. */
@@ -35,15 +37,11 @@ type Session = { sessionId: string; returnUrl: string };
  * Purchase row. The receipt page polls our database until that row shows up.
  */
 export function CheckoutModal({ templateId, environment, buttonLabel }: CheckoutModalProps) {
+  const dark = useDarkMode();
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paymentId, setPaymentId] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  // Portal target only exists after hydration.
-  useEffect(() => setMounted(true), []);
-
   // Lock body scroll while modal is open. Restore on close / unmount.
   useEffect(() => {
     if (!open) return;
@@ -93,30 +91,29 @@ export function CheckoutModal({ templateId, environment, buttonLabel }: Checkout
       <button
         type="button"
         onClick={handleOpen}
-        className="block w-full cursor-pointer rounded-full bg-[var(--color-accent)] px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)]"
+        className="primary w-full"
       >
+        <LockKeyhole size={17} aria-hidden />
         {buttonLabel}
       </button>
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-[13px] text-[var(--color-text-secondary)]">
         <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-accent)]" />
-        Secure checkout via Whop · No account required
+        Secure checkout by Whop · No account required
       </p>
 
-      {mounted && open
+      {open
         ? createPortal(
             <Backdrop onClose={paymentId ? undefined : handleClose}>
               <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="checkout-modal-title"
-                className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl"
+                className="checkout-window"
                 onClick={(e) => e.stopPropagation()}
               >
-                <header className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
+                <header className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] py-3 pl-6 pr-3">
                   <h2
                     id="checkout-modal-title"
-                    className="font-display text-base font-semibold text-[var(--color-text-primary)]"
+                    className="flex items-center gap-3 text-2xl font-bold"
                   >
+                    <LockKeyhole size={20} aria-hidden />
                     {paymentId ? "Payment confirmed" : "Checkout"}
                   </h2>
                   {!paymentId && (
@@ -124,9 +121,9 @@ export function CheckoutModal({ templateId, environment, buttonLabel }: Checkout
                       type="button"
                       onClick={handleClose}
                       aria-label="Close checkout"
-                      className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)]"
+                      className="icon-btn"
                     >
-                      <X className="h-4 w-4" />
+                      <X size={21} />
                     </button>
                   )}
                 </header>
@@ -134,14 +131,19 @@ export function CheckoutModal({ templateId, environment, buttonLabel }: Checkout
                 {paymentId ? (
                   <SuccessPanel paymentId={paymentId} />
                 ) : error ? (
-                  <p role="alert" className="px-6 py-10 text-center text-sm text-[var(--color-error)]">
-                    {error}
-                  </p>
+                  <div role="alert" className="p-6 pb-9">
+                    <p className="font-semibold text-[var(--color-error)]">{error}</p>
+                    <p className="muted mt-3 text-sm">Close this window and try again.</p>
+                  </div>
                 ) : !session ? (
                   <LoadingPanel />
                 ) : (
-                  <div className="max-h-[70vh] overflow-y-auto bg-white p-2">
-                    <WhopElements elements={loadWhop()} environment={environment}>
+                  <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
+                    <WhopElements
+                      elements={loadWhop()}
+                      environment={environment}
+                      appearance={{ theme: { appearance: dark ? "dark" : "light", accentColor: "lemon", grayColor: "slate" } }}
+                    >
                       <Checkout
                         checkoutConfiguration={session.sessionId}
                         returnUrl={session.returnUrl}
@@ -166,7 +168,7 @@ export function CheckoutModal({ templateId, environment, buttonLabel }: Checkout
 
 function LoadingPanel() {
   return (
-    <div className="grid min-h-[420px] place-items-center text-sm text-[var(--color-text-secondary)]">
+    <div role="status" className="grid min-h-[min(42dvh,360px)] place-items-center text-sm text-[var(--color-text-secondary)]">
       <span className="inline-flex items-center gap-2">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading checkout…
@@ -183,13 +185,28 @@ function Backdrop({
   /** When omitted, the backdrop is non-dismissable (success state). */
   onClose?: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  // Native modality keeps Tab inside the checkout, including its iframe.
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    node?.showModal();
+    return () => node?.close();
+  }, []);
+
   return (
-    <div
+    <dialog
+      ref={dialog}
+      className="checkout-dialog"
+      aria-labelledby="checkout-modal-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose?.();
+      }}
       onClick={onClose}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/60 px-4 backdrop-blur-sm"
     >
       {children}
-    </div>
+    </dialog>
   );
 }
 
@@ -209,7 +226,7 @@ function SuccessPanel({ paymentId }: { paymentId: string }) {
       <Link
         href={`/access/${paymentId}`}
         prefetch={false}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-accent-hover)]"
+        className="primary mt-6 w-full"
       >
         Open your downloads
       </Link>

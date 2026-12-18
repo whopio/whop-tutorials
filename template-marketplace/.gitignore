@@ -46,3 +46,6 @@ next-env.d.ts
 
 # local file uploads
 /public/uploads/
+
+# Demo artwork stays on your machine. The repo ships no images (see README).
+/public/seed-thumbnails/

@@ -66,7 +66,7 @@ export function BecomeSellerButton({ isSandbox }: { isSandbox: boolean }) {
         type="button"
         onClick={startFlow}
         disabled={pending}
-        className="group inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-6 py-3 text-base font-medium text-white shadow-sm transition hover:bg-[var(--color-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] disabled:opacity-60"
+        className="primary"
       >
         {pending ? (
           <>
@@ -93,22 +93,26 @@ export function BecomeSellerButton({ isSandbox }: { isSandbox: boolean }) {
       )}
 
       {confirmOpen && (
-        <div
-          role="dialog"
-          aria-modal
+        <dialog
+          ref={(node) => {
+            if (node) {
+              node.showModal();
+              return () => node.close();
+            }
+          }}
           aria-labelledby="sandbox-modal-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 backdrop-blur-sm"
+          className="checkout-dialog max-w-md"
           onClick={() => setConfirmOpen(false)}
         >
           <div
-            className="relative w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-2xl"
+            className="relative w-full max-w-md rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               aria-label="Close"
               onClick={() => setConfirmOpen(false)}
-              className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-md text-[var(--color-text-secondary)] transition hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)]"
+              className="icon-btn absolute right-2 top-2"
             >
               <X className="h-4 w-4" />
             </button>
@@ -123,37 +127,32 @@ export function BecomeSellerButton({ isSandbox }: { isSandbox: boolean }) {
             >
               We&rsquo;re skipping KYC for this demo
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              Stax is running on the Whop sandbox, so we&rsquo;ll create a
-              sandbox subaccount for you and mark you as a seller right
-              away &mdash; no identity verification required.
+            <p className="muted mt-3 text-base">
+              We&rsquo;ll create a sandbox subaccount so you can try selling without verifying your identity.
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              <strong className="text-[var(--color-text-primary)]">In production</strong>,
-              you&rsquo;d be redirected to Whop&rsquo;s hosted KYC flow to verify
-              your identity, link a payout method, and accept tax forms. That
-              path is wired up; we just don&rsquo;t exercise it in the demo.
+            <p className="muted mt-3 text-sm">
+              For live sales, Whop will ask you to verify your identity, link a payout method and complete tax forms.
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-surface-elevated)]"
+                className="secondary"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={onboard}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
+                className="primary"
               >
                 Continue
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

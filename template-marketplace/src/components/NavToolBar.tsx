@@ -1,9 +1,11 @@
 "use client";
 
+import { FilterList } from "./FilterList";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { TOOLS } from "@/constants/categories";
-import { ToolIcon } from "@/components/ToolIcon";
+import { useEffect, useRef } from "react";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_TOOLS = TOOLS.filter((t) => t.value !== "OTHER");
 
@@ -22,69 +24,52 @@ export function NavToolBar() {
     return `/templates${qs ? `?${qs}` : ""}`;
   };
 
-  return (
-    <nav
-      aria-label="Browse by tool"
-      className="border-b border-[var(--color-border)] bg-[var(--color-background)]/85 backdrop-blur-md"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="no-scrollbar -mx-4 flex gap-0 overflow-x-auto px-4 sm:mx-0 sm:gap-1 sm:px-0">
-          <ToolTab href={buildHref(null)} active={onTemplatesPage && !activeTool}>
-            All templates
-          </ToolTab>
-          {NAV_TOOLS.map((tool) => {
-            const isActive = activeTool === tool.value;
-            return (
-              <ToolTab
-                key={tool.value}
-                href={buildHref(tool.value)}
-                active={isActive}
-                color={`var(${tool.cssVar})`}
-                icon={<ToolIcon tool={tool.value} className="h-3.5 w-3.5" />}
-              >
-                {tool.label}
-              </ToolTab>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
-  );
-}
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    menu.current?.hidePopover?.();
+  }, [pathname, params]);
 
-function ToolTab({
-  href,
-  active,
-  color,
-  icon,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  color?: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+  const links = (
+    <>
+      <Link href={buildHref(null)} prefetch={false} aria-current={onTemplatesPage && !activeTool ? "page" : undefined}>
+        All templates
+      </Link>
+      {NAV_TOOLS.map((tool) => (
+        <Link
+          key={tool.value}
+          href={buildHref(tool.value)}
+          prefetch={false}
+          aria-current={activeTool === tool.value ? "page" : undefined}
+        >
+          {tool.label}
+        </Link>
+      ))}
+    </>
+  );
+
   return (
-    <Link
-      href={href}
-      prefetch={false}
-      className={`group relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-sm transition ${
-        active
-          ? "font-semibold text-[var(--color-text-primary)]"
-          : "font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-      }`}
-      style={active && color ? { color } : undefined}
-    >
-      {icon && <span aria-hidden>{icon}</span>}
-      {children}
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded-t transition ${
-          active ? "opacity-100" : "opacity-0 group-hover:opacity-30"
-        }`}
-        style={active ? { backgroundColor: color ?? "var(--color-accent)" } : { backgroundColor: "var(--color-text-primary)" }}
-      />
-    </Link>
+    <>
+      {pathname === "/templates" && (
+        <nav aria-label="Browse by tool" className="filter-bar">
+          <FilterList active={activeTool}>{links}</FilterList>
+        </nav>
+      )}
+      <nav
+        ref={menu}
+        className="menu-panel"
+        id="menu"
+        popover="auto"
+        aria-label="Mobile navigation"
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) e.currentTarget.hidePopover();
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <Link href="/sell" className="text-link">Sell on Stax ↗</Link>
+          <ThemeToggle />
+        </div>
+        <div className="menu-links">{links}</div>
+      </nav>
+    </>
   );
 }

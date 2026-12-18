@@ -51,7 +51,7 @@ export function DeleteButton({
         type="button"
         onClick={deleteIt}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-error)]/30 bg-[var(--color-error)]/5 px-4 py-2.5 text-sm font-medium text-[var(--color-error)] transition hover:bg-[var(--color-error)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-error)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] disabled:opacity-60"
+        className="secondary destructive"
       >
         {pending ? (
           <>

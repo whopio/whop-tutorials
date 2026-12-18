@@ -35,7 +35,7 @@ export function Pagination({
 
   return (
     <nav
-      className="flex items-center justify-center gap-1.5"
+      className="no-scrollbar flex items-center justify-center gap-1 overflow-x-auto py-2"
       aria-label="Pagination"
     >
       <PageLink
@@ -97,7 +97,7 @@ function PageLink({
     return (
       <span
         aria-disabled
-        className="grid h-8 min-w-8 place-items-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-sm text-[var(--color-text-secondary)] opacity-40"
+        className="grid h-10 min-w-10 place-items-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-sm text-[var(--color-text-secondary)] opacity-40"
       >
         {children}
       </span>
@@ -107,10 +107,11 @@ function PageLink({
     <Link
       href={href}
       prefetch={false}
+      aria-current={active ? "page" : undefined}
       {...rest}
-      className={`grid h-8 min-w-8 place-items-center rounded-md border px-2 text-sm transition ${
+      className={`grid h-10 min-w-10 place-items-center rounded-md border px-2 text-sm transition ${
         active
-          ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
+          ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-on-accent)]"
           : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
       }`}
     >

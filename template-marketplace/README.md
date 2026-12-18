@@ -35,7 +35,7 @@ Companion code for the article [How to build a template marketplace with Next.js
 | [UploadThing](https://uploadthing.com/) | File storage for preview images + downloadable bundles (16MB max) |
 | [Iron Session](https://github.com/vvo/iron-session) | Encrypted cookie sessions, no DB session table |
 | [Zod 4](https://zod.dev/) | Runtime validation at API boundaries, lazy Proxy for the env var schema |
-| [Tailwind CSS v4](https://tailwindcss.com/) | CSS-first theming via `@theme`, dark mode via `@media (prefers-color-scheme: dark)` (no JS-side provider) |
+| [Tailwind CSS v4](https://tailwindcss.com/) | CSS-first theming via `@theme`. Dark mode follows the system setting, and a header button overrides it for the page (no theme provider) |
 | [Vercel](https://vercel.com/) | Hosting, build configured via TypeScript `vercel.ts` |
 
 ## Getting Started
@@ -111,7 +111,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The signed-out homepage's "Sell your templates" strip shows three cover images from `public/seed-thumbnails/` (`aperture-portfolio-theme-for-photographers.webp`, `claude-system-prompt-for-code-review.webp` and `block-first-wordpress-starter-theme.webp`). Image files aren't part of this repo, so drop any 16:9 images in with those names, or the strip renders empty frames.
+The repo ships no images, and `public/seed-thumbnails/` is gitignored. The signed-out homepage's "Sell your templates" strip and the `/sell` page show artwork from that folder: `aperture-portfolio-theme-for-photographers.webp`, `claude-system-prompt-for-code-review.webp` and `block-first-wordpress-starter-theme.webp` on the homepage, and `aperture-project.webp` on `/sell`. Drop in any 16:9 images with those names. Without them, those spots show a striped placeholder. Fonts (Archivo and DM Sans) load through `next/font/google`, so there are no font files either.
 
 ## Project Structure
 
@@ -179,7 +179,7 @@ All prices are integer cents.
 3. **Buyer pays** - clicks Buy on `/templates/[slug]`. The modal asks `/api/templates/[id]/checkout` for a checkout configuration (`account_id`, `variant_id`, `redirect_url`, and `metadata.template_id`) and mounts Whop Elements with its ID. No sign-in is needed. Whop charges the buyer on the seller's subaccount and keeps the application fee for the platform. Whop then sends the buyer to `redirect_url` with `payment_id` and `status=success`, and `/access` forwards to `/access/[paymentId]`.
 4. **Webhook reconciliation** - `payment.succeeded` fires on the platform webhook (with "Subaccount events" on). The handler verifies the signature with `unwrapWebhook`, dedupes by `event.id`, finds the Template from `metadata.template_id` and checks it against `variant_id`, upserts the buyer's User (with the email from the payload, or a placeholder), and upserts the Purchase with the payment ID.
 5. **Buyer accesses** - `/access/[receiptId]` finds the Purchase by `whopPaymentId` and renders file downloads or the revealed share URL. Signed-in buyers also get `/templates/[slug]/access`, gated by a Purchase row keyed on `(session.userId, templateId)`, and their library on `/dashboard`.
-6. **Seller withdraws** - the dashboard "Withdraw earnings" button hits `/api/sell/payouts`, which mints a fresh `accountLinks.create({ account_id, use_case: "payouts_portal" })` URL. The seller manages their Whop balance in Whop's hosted portal.
+6. **Seller withdraws** - the dashboard "Manage payouts" button hits `/api/sell/payouts`, which mints a fresh `accountLinks.create({ account_id, use_case: "payouts_portal" })` URL. The seller manages their Whop balance in Whop's hosted portal.
 7. **Free templates** skip steps 2-4. POST to `/api/templates/[id]/purchase` creates the Purchase directly.
 8. **Promo codes** flow through Whop. The seller creates a code via `promoCodes.create({ account_id, product_ids, code, promo_type, amount_off })`. Whop applies the discount at checkout, and the application fee stays fixed, so the discount comes out of the seller's revenue, not the platform's.
 

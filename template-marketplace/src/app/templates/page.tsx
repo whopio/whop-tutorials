@@ -34,10 +34,10 @@ export default function TemplatesPage({
 
 function TemplatesPageSkeleton() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <main className="page">
       <div className="h-4 w-32 animate-pulse rounded bg-[var(--color-surface-elevated)]" />
       <div className="mt-2 h-10 w-72 animate-pulse rounded-lg bg-[var(--color-surface-elevated)] sm:h-12 lg:h-14" />
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="template-grid mt-8">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
@@ -78,37 +78,27 @@ async function TemplatesPageContent({
       : "All templates";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
-          Marketplace
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl lg:text-5xl">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-          {total === 0
-            ? "No templates yet"
-            : `${total} ${total === 1 ? "template" : "templates"}`}
-          {activeToolMeta && activeCategoryMeta && (
-            <> · Filtered by {activeCategoryMeta.label}</>
-          )}
-          {q && ` · matching “${q}”`}
+    <main className="page">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="page-title">{title}</h1>
+        <p className="muted pb-1">
+          {total} {total === 1 ? "template" : "templates"} · Newest first
         </p>
       </div>
-
-      {q && (
-        <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-[var(--color-text-secondary)]">Search:</span>
-          <Link
-            href={makeHref({ ...sp, q: undefined, page: undefined })}
-            prefetch={false}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent-subtle)] px-3 py-1 font-medium text-[var(--color-accent)] transition hover:bg-[color-mix(in_srgb,var(--color-accent)_18%,transparent)]"
-          >
-            “{q}”
-            <X className="h-3.5 w-3.5" aria-hidden />
-            <span className="sr-only">Clear search</span>
-          </Link>
+      {(q || (activeToolMeta && activeCategoryMeta)) && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {activeToolMeta && activeCategoryMeta && <span>{activeCategoryMeta.label}</span>}
+          {q && (
+            <Link
+              href={makeHref({ ...sp, q: undefined, page: undefined })}
+              prefetch={false}
+              className="text-link rounded-md bg-[var(--color-accent-subtle)] px-3"
+            >
+              <span className="break-all">“{q}”</span>
+              <X size={16} aria-hidden />
+              <span className="sr-only">Clear search</span>
+            </Link>
+          )}
         </div>
       )}
 

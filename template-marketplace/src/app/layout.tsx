@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo, DM_Sans } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-const inter = Inter({
+// Both are variable fonts. The optical size (opsz) and width (wdth) axes are
+// loaded too: globals.css narrows Archivo with font-variation-settings "wdth".
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
+  axes: ["opsz"],
+  variable: "--dm-sans",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
+  axes: ["wdth"],
+  variable: "--archivo",
 });
 
 export const metadata: Metadata = {
   title: "Stax: Templates for every tool",
   description:
-    "The marketplace for Notion templates, Figma kits, Webflow clones, Framer sites, and code starters. Coming soon.",
+    "The marketplace for Notion templates, Figma kits, Webflow clones, Framer sites, and code starters.",
 };
 
 export default function RootLayout({
@@ -30,12 +32,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${archivo.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--color-background)]">
-        <Header />
-        <div className="flex-1">{children}</div>
-        <Footer />
+      <body>
+        <div id="storefront" className="flex min-h-dvh flex-col">
+          <a className="skip-link" href="#content">Skip to content</a>
+          <Header />
+          <div id="content" className="flex-1">{children}</div>
+          <Footer />
+        </div>
       </body>
     </html>
   );
