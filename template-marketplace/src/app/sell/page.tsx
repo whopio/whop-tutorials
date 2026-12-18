@@ -97,7 +97,7 @@ async function SellPageContent() {
           <div className="mt-8">
             <BecomeSellerButton isSandbox={process.env.WHOP_SANDBOX === "true"} />
             <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
-              We&rsquo;ll create a connected Whop account for you. In sandbox,
+              We&rsquo;ll create a Whop subaccount for you. In sandbox,
               KYC is auto-completed for testing.
             </p>
           </div>

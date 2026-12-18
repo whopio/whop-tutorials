@@ -125,7 +125,7 @@ export function BecomeSellerButton({ isSandbox }: { isSandbox: boolean }) {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
               Stax is running on the Whop sandbox, so we&rsquo;ll create a
-              connected sandbox company for you and mark you as a seller right
+              sandbox subaccount for you and mark you as a seller right
               away &mdash; no identity verification required.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { appUrl, whopCompany } from "@/lib/whop";
+import { appUrl, whop } from "@/lib/whop";
 
 export async function POST(
   _request: NextRequest,
@@ -51,8 +51,8 @@ export async function POST(
       where: { id },
       data: { status: "PUBLISHED" },
     });
-    updateTag("templates");
-    updateTag(`template:${updated.slug}`);
+    revalidateTag("templates", { expire: 0 });
+    revalidateTag(`template:${updated.slug}`, { expire: 0 });
     return NextResponse.json({ ok: true, template: updated });
   }
 
@@ -60,34 +60,37 @@ export async function POST(
   const feeAmountCents = Math.round((template.price * platformFeePercent) / 100);
 
   try {
-    // 1. Create the Whop product on the seller's connected company
-    const whopProduct = await whopCompany.products.create({
+    // 1. Create the Whop product on the seller's subaccount
+    const whopProduct = await whop.products.create({
       account_id: template.sellerProfile.whopCompanyId,
       title: template.title,
       description: template.description,
     });
 
-    // 2. Create a checkout configuration with an inline one-time plan.
-    // application_fee_amount is accepted by the Whop API but missing from the SDK types,
-    // so we build the plan as a variable first instead of writing it inline.
-    // Whop caps plan title at 30 chars. The product title (shown on the
-    // public product page) keeps the full text.
-    const plan = {
-      account_id: template.sellerProfile.whopCompanyId,
-      product_id: whopProduct.id,
-      currency: "usd",
-      initial_price: template.price / 100,
-      plan_type: "one_time" as const,
-      application_fee_amount: feeAmountCents / 100,
-      title: template.title.slice(0, 30),
-    };
-
-    // redirect_url sends the buyer to our access page after a successful
-    // checkout instead of Whop's default `whop.com/joined/...` page.
-    const checkoutConfig = await whopCompany.checkoutConfigurations.create({
+    // 2. Create a checkout configuration with an inline one-time variant on
+    // the seller's subaccount. The charge lands on the subaccount and
+    // application_fee_amount is our cut. Whop caps the variant title at 30
+    // characters. The product title (shown on the public product page) keeps
+    // the full text.
+    //
+    // This configuration's purchase_url is the hosted fallback link. The
+    // detail page creates a fresh configuration for every buyer from the
+    // variant ID we store here (see /api/templates/[id]/checkout).
+    const returnUrl = `${appUrl}/access?template=${template.slug}`;
+    const checkoutConfig = await whop.checkoutConfigurations.create({
       mode: "payment",
-      redirect_url: `${appUrl}/templates/${template.slug}/access`,
-      plan,
+      // Whop accepts only https redirect URLs. On http://localhost we leave
+      // it out and the hosted checkout ends on Whop's own page.
+      ...(returnUrl.startsWith("https://") && { redirect_url: returnUrl }),
+      variant: {
+        account_id: template.sellerProfile.whopCompanyId,
+        product_id: whopProduct.id,
+        currency: "usd",
+        initial_price: template.price / 100,
+        billing_type: "one_time",
+        application_fee_amount: feeAmountCents / 100,
+        title: template.title.slice(0, 30),
+      },
     });
 
     const updated = await prisma.template.update({
@@ -95,15 +98,15 @@ export async function POST(
       data: {
         status: "PUBLISHED",
         whopProductId: whopProduct.id,
-        whopPlanId: checkoutConfig.plan?.id ?? null,
+        whopPlanId: checkoutConfig.variant?.id ?? null,
         whopCheckoutUrl: checkoutConfig.purchase_url,
       },
     });
 
     // A newly-published template needs to show up in the catalog and on the
     // detail page right away, so bust both list and per-template caches.
-    updateTag("templates");
-    updateTag(`template:${updated.slug}`);
+    revalidateTag("templates", { expire: 0 });
+    revalidateTag(`template:${updated.slug}`, { expire: 0 });
 
     return NextResponse.json({ ok: true, template: updated });
   } catch (err: unknown) {

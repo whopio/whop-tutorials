@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { appUrl, whopCompany } from "@/lib/whop";
+import { appUrl, whop } from "@/lib/whop";
 
 export async function POST() {
   const session = await getSession();
@@ -17,7 +17,7 @@ export async function POST() {
   }
 
   try {
-    const accountLink = await whopCompany.accountLinks.create({
+    const accountLink = await whop.accountLinks.create({
       account_id: seller.whopCompanyId,
       use_case: "payouts_portal",
       return_url: `${appUrl}/sell/dashboard`,

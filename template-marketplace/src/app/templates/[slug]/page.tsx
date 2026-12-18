@@ -6,7 +6,7 @@ import { ChevronRight, FileText, Link2, Star } from "lucide-react";
 import { isAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getTemplateBySlug } from "@/lib/templates";
-import { appUrl } from "@/lib/whop";
+import { whopEnvironment } from "@/lib/whop";
 import { toolByValue, categoryByValue } from "@/constants/categories";
 import { CheckoutModal } from "@/components/CheckoutModal";
 
@@ -69,7 +69,6 @@ async function TemplateDetailContent({
       })
     : null;
   const isOwner = me?.id === template.sellerProfile.userId;
-  const isSandbox = process.env.WHOP_SANDBOX?.trim() === "true";
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
@@ -364,10 +363,8 @@ async function TemplateDetailContent({
                   // No auth gate — Whop handles guest checkout and the
                   // payment.succeeded webhook upserts a User by whopUserId.
                   <CheckoutModal
-                    planId={template.whopPlanId}
-                    slug={template.slug}
-                    isSandbox={isSandbox}
-                    appUrl={appUrl}
+                    templateId={template.id}
+                    environment={whopEnvironment}
                     buttonLabel={`Get for ${formatPrice(template.price)}`}
                   />
                 ) : null}

@@ -277,7 +277,7 @@ async function SellCtaIfGuest() {
                   Sell your templates
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-white/85">
-                  Connected accounts handle KYC, taxes, and payouts. List a
+                  Each seller gets a Whop subaccount for KYC, taxes, and payouts. List a
                   template, set a price, get paid via the Whop Payments
                   Network.
                 </p>

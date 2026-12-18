@@ -6,8 +6,6 @@ const envSchema = z.object({
   WHOP_CLIENT_ID: z.string().min(1),
   WHOP_CLIENT_SECRET: z.string().min(1),
   WHOP_API_KEY: z.string().min(1),
-  WHOP_COMPANY_API_KEY: z.string().min(1),
-  WHOP_COMPANY_ID: z.string().min(1),
   WHOP_WEBHOOK_SECRET: z.string().min(1),
   SESSION_SECRET: z.string().min(32),
   NEXT_PUBLIC_APP_URL: z.string().url(),

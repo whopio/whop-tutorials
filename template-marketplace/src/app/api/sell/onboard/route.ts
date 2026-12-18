@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { generateUsername } from "@/lib/username";
-import { appUrl, whopCompany } from "@/lib/whop";
+import { appUrl, whop } from "@/lib/whop";
 
 export async function POST() {
   const session = await getSession();
@@ -26,11 +26,14 @@ export async function POST() {
   const isSandbox = process.env.WHOP_SANDBOX === "true";
 
   try {
-    // Create the seller's connected account. accounts.create has no parent
-    // field: the company API key's own account becomes the parent.
-    const company = await whopCompany.accounts.create({
+    // Create the seller's subaccount. accounts.create has no parent field:
+    // the account that owns the API key becomes the parent. external_id is
+    // our user ID, so a retried request returns the same subaccount instead
+    // of creating a second one.
+    const account = await whop.accounts.create({
       email: user.email,
       title: `${user.name ?? user.email}'s Templates`,
+      external_id: user.id,
     });
 
     const username = await generateUsername(
@@ -42,7 +45,7 @@ export async function POST() {
         data: {
           userId: user.id,
           username,
-          whopCompanyId: company.id,
+          whopCompanyId: account.id,
           kycComplete: true,
         },
       });
@@ -50,20 +53,20 @@ export async function POST() {
     }
 
     // Production: create the seller in pending KYC state and hand off to
-    // Whop's hosted onboarding. Completion handler is added in Part 8.
+    // Whop's hosted onboarding. Whop sends them back to the dashboard.
     await prisma.sellerProfile.create({
       data: {
         userId: user.id,
         username,
-        whopCompanyId: company.id,
+        whopCompanyId: account.id,
         kycComplete: false,
       },
     });
 
-    const accountLink = await whopCompany.accountLinks.create({
-      account_id: company.id,
+    const accountLink = await whop.accountLinks.create({
+      account_id: account.id,
       use_case: "account_onboarding",
-      return_url: `${appUrl}/sell/onboard/complete?company_id=${company.id}`,
+      return_url: `${appUrl}/sell/dashboard`,
       refresh_url: `${appUrl}/sell?refresh=true`,
     });
 
